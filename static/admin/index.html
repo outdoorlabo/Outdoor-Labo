@@ -7,6 +7,33 @@
     <title>OUTDOOR LABO 管理画面</title>
     <style>
       @media (max-width: 799px) {
+        html, body {
+          max-width: 100vw;
+          overflow-x: hidden;
+        }
+        [class*="AppHeaderContent"],
+        [class*="AppMainContainer"] {
+          margin-right: 0 !important;
+          margin-left: 0 !important;
+          min-width: initial !important;
+          max-width: 100vw !important;
+        }
+        [class*="AppHeaderContent"] {
+          display: flex;
+          justify-content: space-between;
+        }
+        [class*="CollectionContainer"] {
+          display: flex;
+          flex-direction: column;
+        }
+        [class*="SidebarContainer"] {
+          position: initial !important;
+          width: initial !important;
+        }
+        [class*="CollectionMain"] {
+          padding-left: 0 !important;
+          margin-top: 20px;
+        }
         [class*="BackCollection"],
         [class*="BackStatus"] {
           display: none !important;
