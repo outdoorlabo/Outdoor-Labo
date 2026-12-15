@@ -2,6 +2,7 @@ interface Env {
   GITHUB_OAUTH_ID: string;
   GITHUB_OAUTH_SECRET: string;
   CMS_ORIGIN: string;
+  CMS_ORIGINS?: string;
 }
 
 const STATE_COOKIE = "decap_oauth_state";
@@ -42,8 +43,87 @@ function cookie(value: string, maxAge: number): string {
   return `${STATE_COOKIE}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/callback; Max-Age=${maxAge}`;
 }
 
+// CMS_ORIGINS is a comma-separated allowlist. Entries are either exact HTTPS
+// origins (https://outdoorlabo.a-ce.com) or single-label subdomain wildcards
+// (https://*.outdoorlabo.pages.dev) for Cloudflare Pages preview deployments.
+// A wildcard matches exactly one DNS label, never the bare domain or deeper
+// subdomains.
+function allowedOriginEntries(env: Env): string[] {
+  const configured = env.CMS_ORIGINS?.split(",").map((value) => value.trim()).filter(Boolean) ?? [];
+  if (configured.length === 0 && env.CMS_ORIGIN) configured.push(env.CMS_ORIGIN);
+
+  const entries: string[] = [];
+  for (const value of configured) {
+    if (/^https:\/\/\*\.[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(value)) {
+      entries.push(value);
+      continue;
+    }
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:" && url.origin === value) entries.push(url.origin);
+    } catch {
+      // Ignore malformed entries.
+    }
+  }
+  return entries;
+}
+
+function isAllowedOrigin(origin: string, env: Env): boolean {
+  for (const entry of allowedOriginEntries(env)) {
+    if (entry === origin) return true;
+    if (entry.startsWith("https://*.")) {
+      const suffix = entry.slice("https://*".length); // ".outdoorlabo.pages.dev"
+      if (
+        origin.startsWith("https://") &&
+        origin.endsWith(suffix) &&
+        /^[a-z0-9-]+$/.test(origin.slice("https://".length, -suffix.length))
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function resolveCmsOrigin(request: Request, env: Env): string | null {
+  const source = request.headers.get("Origin") ?? request.headers.get("Referer");
+
+  // Older/non-browser callers may omit both headers; retain the production
+  // default. The callback handshake re-validates the opener origin anyway.
+  if (!source) {
+    const fallback = env.CMS_ORIGIN;
+    return fallback && isAllowedOrigin(fallback, env) ? fallback : null;
+  }
+
+  try {
+    const origin = new URL(source).origin;
+    return isAllowedOrigin(origin, env) ? origin : null;
+  } catch {
+    return null;
+  }
+}
+
+function originFromStateCookie(savedState: string, env: Env): { state: string; origin: string } | null {
+  const separator = savedState.indexOf(".");
+  const state = separator === -1 ? savedState : savedState.slice(0, separator);
+  const encodedOrigin = separator === -1 ? null : savedState.slice(separator + 1);
+  let origin = env.CMS_ORIGIN;
+
+  if (encodedOrigin) {
+    try {
+      origin = decodeURIComponent(encodedOrigin);
+    } catch {
+      return null;
+    }
+  }
+
+  if (!origin || !isAllowedOrigin(origin, env)) return null;
+  return { state, origin };
+}
+
 function callbackPage(
   cmsOrigin: string,
+  env: Env,
   status: "success" | "error",
   payload: { token?: string; message?: string },
   extraHeaders: HeadersInit = {},
@@ -51,6 +131,7 @@ function callbackPage(
   // Escape characters that could terminate the inline script context.
   const payloadJson = JSON.stringify(payload).replace(/</g, "\\u003c");
   const messageType = status === "success" ? "success" : "error";
+  const entriesJson = JSON.stringify(allowedOriginEntries(env)).replace(/</g, "\\u003c");
   const html = `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Decap authorization</title></head>
@@ -58,7 +139,8 @@ function callbackPage(
   <p>Returning to Decap CMS…</p>
   <script>
     (() => {
-      const targetOrigin = ${JSON.stringify(cmsOrigin)};
+      const preferredOrigin = ${JSON.stringify(cmsOrigin)};
+      const allowedEntries = ${entriesJson};
       const payload = ${payloadJson};
       const message = "authorization:github:${messageType}:" + JSON.stringify(payload);
       const opener = window.opener;
@@ -66,14 +148,32 @@ function callbackPage(
         document.body.textContent = "Please close this window and try signing in again.";
         return;
       }
+      const isAllowed = (origin) => allowedEntries.some((entry) => {
+        if (entry === origin) return true;
+        if (entry.startsWith("https://*.")) {
+          const suffix = entry.slice("https://*".length);
+          return origin.startsWith("https://") && origin.endsWith(suffix) &&
+            /^[a-z0-9-]+$/.test(origin.slice("https://".length, -suffix.length));
+        }
+        return false;
+      });
       const receiveMessage = (event) => {
-        if (event.origin !== targetOrigin || event.source !== opener) return;
-        opener.postMessage(message, targetOrigin);
+        // The token is only ever sent to the opener, and only when the
+        // opener origin is on the allowlist (production or a Pages preview
+        // subdomain of this project).
+        if (event.source !== opener || !isAllowed(event.origin)) return;
+        opener.postMessage(message, event.origin);
         window.removeEventListener("message", receiveMessage, false);
         window.close();
       };
       window.addEventListener("message", receiveMessage, false);
-      opener.postMessage("authorizing:github", targetOrigin);
+      // The ping carries no secret; "*" lets preview origins hear it even
+      // when the /auth request had no usable Referer. The reply is what
+      // gets validated above before the token is sent.
+      opener.postMessage("authorizing:github", "*");
+      if (isAllowed(preferredOrigin)) {
+        opener.postMessage("authorizing:github", preferredOrigin);
+      }
     })();
   </script>
 </body>
@@ -96,6 +196,14 @@ function errorPage(message: string, status = 400, extra: HeadersInit = {}): Resp
 }
 
 async function handleAuth(request: Request, env: Env): Promise<Response> {
+  const cmsOrigin = resolveCmsOrigin(request, env);
+  if (!cmsOrigin) {
+    return new Response("This CMS origin is not allowed.", {
+      status: 403,
+      headers: secureHeaders({ "Content-Type": "text/plain; charset=utf-8" }),
+    });
+  }
+
   const state = randomHex(32);
   const redirectUri = `${new URL(request.url).origin}/callback`;
   const authorizeUrl = new URL(GITHUB_AUTHORIZE_URL);
@@ -109,7 +217,7 @@ async function handleAuth(request: Request, env: Env): Promise<Response> {
     status: 302,
     headers: secureHeaders({
       Location: authorizeUrl.toString(),
-      "Set-Cookie": cookie(state, 600),
+      "Set-Cookie": cookie(`${state}.${encodeURIComponent(cmsOrigin)}`, 600),
     }),
   });
 }
@@ -117,10 +225,11 @@ async function handleAuth(request: Request, env: Env): Promise<Response> {
 async function handleCallback(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const state = url.searchParams.get("state");
-  const savedState = readCookie(request, STATE_COOKIE);
+  const savedStateValue = readCookie(request, STATE_COOKIE);
+  const savedState = savedStateValue ? originFromStateCookie(savedStateValue, env) : null;
   const clearState = cookie("", 0);
 
-  if (!state || !savedState || state !== savedState) {
+  if (!state || !savedState || state !== savedState.state) {
     return errorPage("OAuth state validation failed. Please close this window and try again.", 400, {
       "Set-Cookie": clearState,
     });
@@ -128,7 +237,7 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
 
   const oauthError = url.searchParams.get("error");
   if (oauthError) {
-    return callbackPage(env.CMS_ORIGIN, "error", {
+    return callbackPage(savedState.origin, env, "error", {
       message: "GitHub authorization was not completed.",
     }, { "Set-Cookie": clearState });
   }
@@ -169,7 +278,7 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
     });
   }
 
-  return callbackPage(env.CMS_ORIGIN, "success", { token: tokenData.access_token }, {
+  return callbackPage(savedState.origin, env, "success", { token: tokenData.access_token }, {
     "Set-Cookie": clearState,
   });
 }
@@ -185,7 +294,7 @@ export default {
       });
     }
 
-    if (!env.GITHUB_OAUTH_ID || !env.GITHUB_OAUTH_SECRET || !env.CMS_ORIGIN) {
+    if (!env.GITHUB_OAUTH_ID || !env.GITHUB_OAUTH_SECRET || allowedOriginEntries(env).length === 0) {
       return new Response("OAuth Worker is not configured.", {
         status: 503,
         headers: secureHeaders(),
