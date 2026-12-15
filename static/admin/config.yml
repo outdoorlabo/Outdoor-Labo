@@ -69,14 +69,105 @@ collections:
         hint: "新規作成のときは、タイトルから自動で決まる前に英字のスラッグを入力してください。既存記事のURLを変えないよう、通常は変更しないでください。"
       - label: カテゴリー
         name: category
-        widget: relation
-        collection: categories
-        search_fields: [title, breadcrumb]
-        value_field: "{{slug}}"
-        display_fields: [breadcrumb]
+        widget: select
         multiple: true
         required: false
-        hint: "カテゴリー名で検索して選択してください。保存値は既存のカテゴリーURLスラッグです。"
+        hint: "全カテゴリーから検索して選択してください（階層パス表示）。保存値は既存のカテゴリーURLスラッグです。新しいカテゴリーを作った場合は、この選択肢への追加も必要です。"
+        options:
+          - { label: "お出かけ", value: "trip" }
+          - { label: "キャンプ", value: "camp" }
+          - { label: "キャンプ > キャンピング", value: "camping" }
+          - { label: "キャンプ > キャンプ用具", value: "camping-goods" }
+          - { label: "キャンプ > 山飯・キャンプ飯", value: "recipe" }
+          - { label: "クライミング", value: "climbing" }
+          - { label: "クライミング > クライミング装備", value: "climbing-gear" }
+          - { label: "クライミング > クライミング装備 > クライミングシューズ", value: "climbing-shoes" }
+          - { label: "クライミング > クライミング装備 > 用具", value: "climbing-gears" }
+          - { label: "トレーニング", value: "training" }
+          - { label: "トレーニング > サプリ", value: "supplement" }
+          - { label: "トレーニング > スラックライン", value: "slackline" }
+          - { label: "トレーニング > トレーニング用品", value: "training-goods" }
+          - { label: "トレーニング > 補給食", value: "portable-food" }
+          - { label: "ナレッジ", value: "knowledge" }
+          - { label: "ナレッジ > セール情報", value: "sale" }
+          - { label: "ナレッジ > 読み物", value: "reading" }
+          - { label: "ランニング", value: "running" }
+          - { label: "ロードバイク", value: "roadbike" }
+          - { label: "ロードバイク > BD-1", value: "bd-1" }
+          - { label: "ロードバイク > BMC SLR02", value: "bmc-slr02" }
+          - { label: "ロードバイク > パーツ", value: "road-parts" }
+          - { label: "ロードバイク > ライド", value: "ride" }
+          - { label: "ロードバイク > ライド > 乗鞍", value: "乗鞍" }
+          - { label: "ロードバイク > ライド > 大垂水峠", value: "大垂水峠" }
+          - { label: "ロードバイク > ライド > 東京1周", value: "東京1周" }
+          - { label: "ロードバイク > ライド > 江ノ島", value: "enoshima" }
+          - { label: "ロードバイク > ライド > 相模湖", value: "相模湖" }
+          - { label: "ロードバイク > ライド > 筑波サーキット", value: "筑波サーキット" }
+          - { label: "ロードバイク > ライド > 美ヶ原", value: "美ヶ原" }
+          - { label: "ロードバイク > ライド > 羽村 [多摩サイ]", value: "hamura" }
+          - { label: "ロードバイク > ライド > 花見川CR", value: "花見川cr" }
+          - { label: "ロードバイク > ライド > 道志みち・山中湖", value: "道志みち・山中湖" }
+          - { label: "ロードバイク > ライド > 都民の森", value: "都民の森" }
+          - { label: "山登り", value: "hiking" }
+          - { label: "山登り > ナビゲーション", value: "navi" }
+          - { label: "山登り > 山行・エリア別", value: "hiking-mountaineering" }
+          - { label: "山登り > 山行・エリア別 > 中央沿線", value: "chuoensen" }
+          - { label: "山登り > 山行・エリア別 > 中央沿線 > 高畑山・倉岳山", value: "takahatayama" }
+          - { label: "山登り > 山行・エリア別 > 丹沢", value: "tanzawa" }
+          - { label: "山登り > 山行・エリア別 > 丹沢 > 塔ノ岳", value: "tounodake" }
+          - { label: "山登り > 山行・エリア別 > 丹沢 > 大山", value: "oyama" }
+          - { label: "山登り > 山行・エリア別 > 丹沢 > 檜洞丸", value: "hinokiboramaru" }
+          - { label: "山登り > 山行・エリア別 > 八ヶ岳連峰", value: "yatsugatake" }
+          - { label: "山登り > 山行・エリア別 > 八ヶ岳連峰 > 天狗岳", value: "tengudake" }
+          - { label: "山登り > 山行・エリア別 > 八ヶ岳連峰 > 赤岳", value: "akadake" }
+          - { label: "山登り > 山行・エリア別 > 北アルプス", value: "kita-alps" }
+          - { label: "山登り > 山行・エリア別 > 北アルプス > 奥穂高", value: "okuhodaka" }
+          - { label: "山登り > 山行・エリア別 > 北アルプス > 槍ヶ岳", value: "yarigatake" }
+          - { label: "山登り > 山行・エリア別 > 南アルプス", value: "southern-apls" }
+          - { label: "山登り > 山行・エリア別 > 南アルプス > 仙丈ヶ岳", value: "senjogatake" }
+          - { label: "山登り > 山行・エリア別 > 南アルプス > 北岳", value: "kitadake" }
+          - { label: "山登り > 山行・エリア別 > 奥多摩", value: "okutama" }
+          - { label: "山登り > 山行・エリア別 > 奥多摩 > 三頭山", value: "mitosan" }
+          - { label: "山登り > 山行・エリア別 > 奥多摩 > 川苔山", value: "kawanoriyama" }
+          - { label: "山登り > 山行・エリア別 > 奥多摩 > 御前山", value: "gozenyama" }
+          - { label: "山登り > 山行・エリア別 > 奥多摩 > 雲取山", value: "kumotoriyama" }
+          - { label: "山登り > 山行・エリア別 > 奥武蔵", value: "okumusashi" }
+          - { label: "山登り > 山行・エリア別 > 奥武蔵 > 伊豆ヶ岳", value: "izugatake" }
+          - { label: "山登り > 山行・エリア別 > 奥武蔵 > 日和田山・物見山", value: "hiwadayama" }
+          - { label: "山登り > 山行・エリア別 > 奥秩父", value: "okuchichibu" }
+          - { label: "山登り > 山行・エリア別 > 奥秩父 > 北奥千丈岳", value: "kitaokusenjodake" }
+          - { label: "山登り > 山行・エリア別 > 奥秩父 > 国師岳", value: "kokushidake" }
+          - { label: "山登り > 山行・エリア別 > 奥秩父 > 大菩薩嶺", value: "daibosatsurei" }
+          - { label: "山登り > 山行・エリア別 > 奥秩父 > 笠取山", value: "kasatoriyama" }
+          - { label: "山登り > 山行・エリア別 > 奥秩父 > 金峰山", value: "kinpusan" }
+          - { label: "山登り > 山行・エリア別 > 愛鷹連峰", value: "ashitaka" }
+          - { label: "山登り > 山行・エリア別 > 愛鷹連峰 > 越前岳", value: "echizendake" }
+          - { label: "山登り > 山行・エリア別 > 海外", value: "abroad" }
+          - { label: "山登り > 山行・エリア別 > 海外 > アメリカ", value: "america" }
+          - { label: "山登り > 山行・エリア別 > 谷川連峰", value: "tanigawarenpou" }
+          - { label: "山登り > 山行・エリア別 > 谷川連峰 > 谷川岳", value: "tanigawadake" }
+          - { label: "山登り > 山行・エリア別 > 赤城山", value: "akagiyama" }
+          - { label: "山登り > 山行・エリア別 > 赤城山 > 黒檜山・駒ヶ岳", value: "kurobisan" }
+          - { label: "山登り > 山行・エリア別 > 霧島連峰", value: "kirishima" }
+          - { label: "山登り > 山行・エリア別 > 霧島連峰 > 韓国岳・新燃岳・中岳", value: "karakunidake" }
+          - { label: "山登り > 山装備", value: "gear" }
+          - { label: "山登り > 山装備 > サポートギア", value: "support-gear" }
+          - { label: "山登り > 山装備 > ストーブ", value: "stove" }
+          - { label: "山登り > 山装備 > テント・タープ", value: "tent_tarp" }
+          - { label: "山登り > 山装備 > ナイフ・斧", value: "knife-axe" }
+          - { label: "山登り > 山装備 > ハイドレーション", value: "hydration" }
+          - { label: "山登り > 山装備 > バックパック", value: "backpack" }
+          - { label: "山登り > 山装備 > ランタン・ヘッドランプ", value: "lamp" }
+          - { label: "山登り > 山装備 > 便利な小物", value: "gadget" }
+          - { label: "山登り > 山装備 > 便利な小物 > PR", value: "pr" }
+          - { label: "山登り > 山装備 > 寝具", value: "sleeping-gear" }
+          - { label: "山登り > 山装備 > 手・腕", value: "hands_arms" }
+          - { label: "山登り > 山装備 > 衣類", value: "clothing" }
+          - { label: "山登り > 山装備 > 雪山装備", value: "snow-trekking-gear" }
+          - { label: "山登り > 山装備 > 靴・足回り", value: "shoes" }
+          - { label: "山登り > 山装備 > 食器・調理用具", value: "cookware" }
+          - { label: "未分類", value: "uncategorized" }
+          - { label: "自作・改造", value: "diy-mod" }
       - label: タグ
         name: tag
         widget: relation

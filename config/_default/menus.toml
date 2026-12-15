@@ -132,6 +132,13 @@
   weight = 2
 
 [[main]]
+  identifier = "m90"
+  parent = "m17"
+  name = "山飯・キャンプ飯"
+  url = "/category/recipe/"
+  weight = 3
+
+[[main]]
   identifier = "m20"
   name = "クライミング"
   url = "/category/climbing/"
@@ -543,6 +550,13 @@
   weight = 12
 
 [[main]]
+  identifier = "m91"
+  parent = "m78"
+  name = "PR"
+  url = "/category/pr/"
+  weight = 1
+
+[[main]]
   identifier = "m79"
   parent = "m64"
   name = "ランタン・ヘッドランプ"
@@ -606,13 +620,43 @@
   weight = 6
 
 [[main]]
+  identifier = "m92"
+  name = "ランニング"
+  url = "/category/running/"
+  weight = 5
+
+[[main]]
+  identifier = "m93"
+  name = "自作・改造"
+  url = "/category/diy-mod/"
+  weight = 6
+
+[[main]]
+  identifier = "m94"
+  name = "お出かけ"
+  url = "/category/trip/"
+  weight = 7
+
+[[main]]
+  identifier = "m95"
+  name = "ナレッジ"
+  url = "/category/knowledge/"
+  weight = 8
+
+[[main]]
+  identifier = "m96"
+  name = "未分類"
+  url = "/category/uncategorized/"
+  weight = 9
+
+[[main]]
   identifier = "m88"
   name = "Contact"
   url = "/contact/"
-  weight = 5
+  weight = 10
 
 [[main]]
   identifier = "m89"
   name = "サイトマップ"
   url = "/site-map/"
-  weight = 6
+  weight = 11
