@@ -6,7 +6,7 @@ category:
   - gadget
 tag:
   - salomon
-image: /wp-content/uploads/_incoming/acs-001.jpg
+image: /wp-content/uploads/2026/12/acs-001.jpg
 imageAlt: Salomon ACS 2 REVISED
 toc: true
 ---
