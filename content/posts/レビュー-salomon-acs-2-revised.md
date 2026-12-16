@@ -30,7 +30,7 @@ toc: true
 
 ### 長財布入るよ
 
-![](/wp-content/uploads/_incoming/acs-003.jpg)
+![](/wp-content/uploads/2026/12/acs-003.jpg)
 
 一見コンパクトなんですが、長財布も収納できます。これ、意外と重要。ちょっとした街のお出かけでも使えるので。
 
