@@ -172,12 +172,12 @@ collections:
         name: tag
         widget: relation
         collection: tags
-        search_fields: [title]
-        value_field: "{{slug}}"
+        search_fields: [title, slug]
+        value_field: slug
         display_fields: [title]
         multiple: true
         required: false
-        hint: "タグ名で検索して選択してください。保存値は既存のタグURLスラッグです。"
+        hint: "タグ名で検索して選択してください。保存値はタグのURLスラッグ（slug欄の値）です。"
       - { label: アイキャッチ画像, name: image, widget: image, required: false }
       - { label: アイキャッチの代替テキスト（alt）, name: imageAlt, widget: string, required: false, hint: "画像が見えないときに表示される説明文。空でも構いません。" }
       - { label: 概要文, name: description, widget: text, required: false }
@@ -242,6 +242,11 @@ collections:
     summary: "{{breadcrumb}}"
     fields:
       - { label: カテゴリー名, name: title, widget: string }
+      - label: URLスラッグ（slug）
+        name: slug
+        widget: string
+        pattern: ['^[^\s/]+$', '空白とスラッシュは使えません']
+        hint: "フォルダ名（URLスラッグ）と必ず同じ値を入れてください。記事・親カテゴリーの保存値になります。"
       - label: 階層パス（自動生成）
         name: breadcrumb
         widget: string
@@ -252,7 +257,7 @@ collections:
         widget: relation
         collection: categories
         search_fields: [title, breadcrumb]
-        value_field: "{{slug}}"
+        value_field: slug
         display_fields: [breadcrumb]
         required: false
         hint: "親がない場合は空欄。親・子・孫の関係はこの項目で設定します。URLのフォルダ構造は変更しません。"
@@ -279,3 +284,8 @@ collections:
       - title
     fields:
       - { label: タグ名, name: title, widget: string }
+      - label: URLスラッグ（slug）
+        name: slug
+        widget: string
+        pattern: ['^[^\s/]+$', '空白とスラッシュは使えません']
+        hint: "フォルダ名（URLスラッグ）と必ず同じ値を入れてください。記事のタグ保存値になります。"
