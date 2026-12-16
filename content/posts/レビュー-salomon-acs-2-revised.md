@@ -60,4 +60,4 @@ toc: true
 
 とてもコンパクトで旅行のサブバッグ、普段のお買い物、ちょっとしたお出かけナドナド、アウトドアでの使用じゃなくても使えるとこが汎用性あって好きー！というバッグでした。
 
-{{< aff title="Salomon ACS 2 REVISED" >}}
+{{< aff title="Salomon ACS 2 REVISED" rakuten="https://item.rakuten.co.jp/aratal/sal-lc2867/" >}}
