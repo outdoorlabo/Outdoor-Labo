@@ -16,18 +16,12 @@ backend:
 site_url: https://outdoorlabo.a-ce.com
 display_url: https://outdoorlabo.a-ce.com
 publish_mode: editorial_workflow
-locale: ja
 
 media_folder: static/wp-content/uploads
 public_folder: /wp-content/uploads
 
-media_library:
-  name: outdoor-labo-folder-library
-
-media_processing:
-  enabled: true
-  quality: 85
-  strip_metadata: true
+output:
+  omit_empty_optional_fields: true
 
 collections:
   # Articles remain the first and default collection.

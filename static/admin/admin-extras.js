@@ -1,4 +1,4 @@
-// OUTDOOR LABO — Decap 管理画面の拡張（admin-extras.js）
+// OUTDOOR LABO — CMS 管理画面の拡張（admin-extras.js）
 // 1) プレビュー画面に実サイトの本文デザインを当てる（registerPreviewStyle）
 // 2) 本文エディタに挿入ボタンを追加する：
 //    - 商品リンク（Hugo ショートコード aff、Rinker 風カード。仕様は SPEC.md §S5）
@@ -8,6 +8,14 @@
   if (!window.CMS) return;
 
   CMS.registerPreviewStyle('/admin/preview.css');
+
+  // Decap は toPreviewBlock、Sveltia は toPreview を使うため両方に同じ関数を渡す。
+  function registerEditorComponent(definition) {
+    if (!definition.toPreview && definition.toPreviewBlock) {
+      definition.toPreview = definition.toPreviewBlock;
+    }
+    CMS.registerEditorComponent(definition);
+  }
 
   function parseAttrs(text) {
     var obj = {};
@@ -39,7 +47,7 @@
   }
 
   // ---- 商品リンク（アフィリエイト） ----
-  CMS.registerEditorComponent({
+  registerEditorComponent({
     id: 'affiliate-card',
     label: '商品リンク',
     icon: 'link',
@@ -82,7 +90,7 @@
   });
 
   // ---- ブログカード ----
-  CMS.registerEditorComponent({
+  registerEditorComponent({
     id: 'blog-card',
     label: 'ブログカード',
     icon: 'link',
@@ -122,7 +130,7 @@
     return v;
   }
 
-  CMS.registerEditorComponent({
+  registerEditorComponent({
     id: 'youtube-embed',
     label: 'YouTube',
     icon: 'link',
@@ -191,7 +199,7 @@
   CMS.registerPreviewTemplate('posts', PostPreview);
 
   // ---- M3(b): alt を書ける画像コンポーネント（通常の Markdown 画像と相互変換） ----
-  CMS.registerEditorComponent({
+  registerEditorComponent({
     id: 'image-with-alt',
     label: '画像（alt付き）',
     icon: 'image',
