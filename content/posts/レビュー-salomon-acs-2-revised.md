@@ -48,7 +48,7 @@ toc: true
 
 小物入れが便利
 
-![](/wp-content/uploads/_incoming/acs-006.jpg)
+![](/wp-content/uploads/2026/12/acs-006.jpg)
 
 これ、BTのイヤホンケースにぴったりサイズ！超便利！飴ちゃんも沢山入りまっせ、奥さん。歩く分には問題ないけど、走るとちょっと邪魔なので、そこは要注意。
 
