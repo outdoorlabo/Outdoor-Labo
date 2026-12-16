@@ -36,7 +36,7 @@ toc: true
 
 もう使い倒して小さな穴が空いているGranate Gearのハイカーサッチェルも軽量なのに長財布が入るので超愛用しています。
 
-{{< blogcard url="https://outdoorlabo.a-ce.com/2018/06/24/granite-gear-hiker-satchel/" image="/wp-content/uploads/2023/12/IMG_2301-300x225.webp" >}}
+{{< blogcard url="https://outdoorlabo.a-ce.com/2018/06/24/granite-gear-hiker-satchel/" title="Granite Gear Hiker Satchel" image="/wp-content/uploads/2023/12/IMG_2301-300x225.webp" >}}
 
 ### 500ml ペットボトルも
 
@@ -46,7 +46,7 @@ toc: true
 
 ### 
 
-小物入れが便利
+### 小物入れが便利
 
 ![](/wp-content/uploads/2026/12/acs-006.jpg)
 
