@@ -66,3 +66,11 @@ buildFuture = false
     startLevel = 2
     endLevel = 3
     ordered = false
+
+# aff ショートコードの楽天API画像取得（環境変数 RAKUTEN_APP_ID / RAKUTEN_ACCESS_KEY）
+[security.funcs]
+  getenv = ['^HUGO_', '^CI$', '^RAKUTEN_']
+
+[caches.getresource]
+  dir = ':cacheDir/:project'
+  maxAge = '24h'
