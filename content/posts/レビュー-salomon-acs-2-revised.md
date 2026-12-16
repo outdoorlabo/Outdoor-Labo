@@ -1,5 +1,5 @@
 ---
-title: "[レビュー] Salomon ACS 2 REVISED クロスボディバッグ"
+title: '[レビュー] Salomon ACS 2 REVISED クロスボディバッグ'
 date: 2026-12-08 16:13:00
 slug: salomon-acs-2-revised
 category:
@@ -10,6 +10,7 @@ image: /wp-content/uploads/_incoming/acs-001.jpg
 imageAlt: Salomon ACS 2 REVISED
 toc: true
 ---
+
 身軽な街歩きやアウトドアのサブバッグとして高い評価を受けている超軽量クロスボディバッグである、Salomon ACS 2 REVISED。\
 \
 付属のミニポーチの利便性やミニマルなデザインが気に入り購入。結構、人気のようで売り切れが続いており、たまたま再入荷されたタイミングで即ポチ。その後、しばらしくて完売になっていました。売っているのを見かけたラッキーだと思います！
@@ -27,8 +28,14 @@ toc: true
 
 購入前はショルダーベルトが細挽き（コード）になっていることが不安でしたが、全く問題ナイッシングでした。\
 \
-一見コンパクトなんですが、長財布も収納できます。
-
-
+一見コンパクトなんですが、長財布も収納できます。これ、意外と重要。ちょっとした街のお出かけでも使えるので。
 
 ![](/wp-content/uploads/_incoming/acs-003.jpg)
+
+もう使い倒して小さな穴が空いているGranate Gearのハイカーサッチェルも軽量なのに長財布が入るので超愛用しています。
+
+{{< blogcard url="https://outdoorlabo.a-ce.com/2018/06/24/granite-gear-hiker-satchel/" image="/wp-content/uploads/2023/12/IMG_2301-300x225.webp" >}}
+
+そして、外側についているメッシュポケットは、500mlのペットボトルも入ります。ただ、結構圧迫するので、バッグ内部がパンパンな場合、別途ボトルホルダーを用意したほうが良い気がします。
+
+![](/wp-content/uploads/_incoming/acs-002.jpg)
