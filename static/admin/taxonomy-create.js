@@ -1,8 +1,8 @@
 // OUTDOOR LABO — 記事編集中にタグ／カテゴリーを新規作成する拡張（taxonomy-create.js）
 // 記事の編集画面（#/collections/posts/new, .../entries/...）の右下に小さなパネルを出し、
 // GitHub API で content/tag/<slug>/_index.md / content/category/<slug>/_index.md を
-// Decap が編集中のブランチへ直接作る。作成後は欄で検索して選べる（内部データの都合で
-// 出てこない場合は記事を開き直す）。認証トークンは Decap のログイン情報から借りる。
+// CMS が編集中のブランチへ直接作る。作成後は欄で検索して選べる（内部データの都合で
+// 出てこない場合は記事を開き直す）。認証トークンは CMS のログイン情報から借りる。
 (function () {
   'use strict';
 
@@ -153,7 +153,7 @@
             }
             if (res.status !== 404) throw new Error('既存チェックに失敗しました（GitHub API ' + res.status + '）');
 
-            var lines = ['---', 'title: ' + yamlQuoted(title)];
+            var lines = ['---', 'title: ' + yamlQuoted(title), 'slug: ' + yamlQuoted(slug)];
             if (!isTag) {
               if (parentSlug) lines.push('parent: ' + yamlQuoted(parentSlug));
               var crumb = parentSlug ? parentCrumb + ' > ' + title : title;

@@ -16,18 +16,12 @@ backend:
 site_url: https://outdoorlabo.a-ce.com
 display_url: https://outdoorlabo.a-ce.com
 publish_mode: editorial_workflow
-locale: ja
 
 media_folder: static/wp-content/uploads
 public_folder: /wp-content/uploads
 
-media_library:
-  name: outdoor-labo-folder-library
-
-media_processing:
-  enabled: true
-  quality: 85
-  strip_metadata: true
+output:
+  omit_empty_optional_fields: true
 
 collections:
   # Articles remain the first and default collection.
@@ -123,7 +117,7 @@ collections:
           - { label: "山登り > 山行・エリア別 > 北アルプス", value: "kita-alps" }
           - { label: "山登り > 山行・エリア別 > 北アルプス > 奥穂高", value: "okuhodaka" }
           - { label: "山登り > 山行・エリア別 > 北アルプス > 槍ヶ岳", value: "yarigatake" }
-          - { label: "山登り > 山行・エリア別 > 南アルプス", value: "southern-apls" }
+          - { label: "山登り > 山��・エリア別 > 南アルプス", value: "southern-apls" }
           - { label: "山登り > 山行・エリア別 > 南アルプス > 仙丈ヶ岳", value: "senjogatake" }
           - { label: "山登り > 山行・エリア別 > 南アルプス > 北岳", value: "kitadake" }
           - { label: "山登り > 山行・エリア別 > 奥多摩", value: "okutama" }
@@ -260,7 +254,7 @@ collections:
         value_field: slug
         display_fields: [breadcrumb]
         required: false
-        hint: "親がない場合は空欄。親・子・孫の関係はこの項目で設定します。URLのフォルダ構造は変更しません。"
+        hint: "親がない場合は空欄。親・子・孫の関係はこの項目で設定���ます。URLのフォルダ構造は変更しません。"
 
   - name: tags
     label: タグ管理
