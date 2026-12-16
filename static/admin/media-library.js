@@ -43,7 +43,7 @@
       const backend = context.backendConfig || {};
       const token = context.token;
       const repo = backend.repo;
-      const branch = backend.branch || 'main';
+      const publicationBranch = backend.branch || 'main';
       if (!token || !repo || !/^[-a-zA-Z0-9_.]+\/[-a-zA-Z0-9_.]+$/.test(repo)) {
         throw new Error('GitHub repository or OAuth token is unavailable to the media library.');
       }
@@ -60,13 +60,37 @@
       let loading = false;
       let errorMessage = '';
       let search = '';
+      let branch = publicationBranch;
+      let loadedBranch = '';
+
+      // Editorial workflow: an unpublished entry (ref=workflow) lives on
+      // cms/<collection>/<slug>. Listing and deleting must target that draft
+      // branch, not the publication branch, so a deletion only takes effect
+      // when the draft is published. Everywhere else (published entries,
+      // the standalone media page) the publication branch is the target,
+      // matching Decap's own media handling.
+      function currentBranch() {
+        const hash = window.location.hash || '';
+        const match = hash.match(/^#\/collections\/([^/?]+)\/entries\/(.+)$/);
+        if (!match) return publicationBranch;
+        const queryIndex = match[2].indexOf('?');
+        const slugPart = queryIndex >= 0 ? match[2].slice(0, queryIndex) : match[2];
+        const query = queryIndex >= 0 ? match[2].slice(queryIndex + 1) : '';
+        if (!/(^|&)ref=workflow(&|$)/.test(query)) return publicationBranch;
+        try {
+          return 'cms/' + decodeURIComponent(match[1]) + '/' + decodeURIComponent(slugPart);
+        } catch (_) {
+          return publicationBranch;
+        }
+      }
 
       async function loadFiles() {
+        const targetBranch = branch;
         loading = true;
         errorMessage = '';
         render();
         try {
-          const response = await fetch(apiBase + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1', { headers });
+          const response = await fetch(apiBase + '/git/trees/' + encodeURIComponent(targetBranch) + '?recursive=1', { headers });
           if (!response.ok) throw new Error('GitHub API returned ' + response.status);
           const result = await response.json();
           if (result.truncated) throw new Error('GitHub returned an incomplete file tree.');
@@ -75,9 +99,10 @@
             .filter(item => item.type === 'blob' && item.path.startsWith(prefix) && IMAGE_EXT.test(item.path))
             .map(item => ({ path: item.path, name: item.path.split('/').pop(), sha: item.sha }))
             .sort((a,b) => a.path.localeCompare(b.path));
+          loadedBranch = targetBranch;
         } catch (error) {
           console.error('[Outdoor Labo media library]', error);
-          errorMessage = '画像一覧を取得できませんでした。' + error.message;
+          errorMessage = '画像一覧を取得できませんでした（対象ブランチ: ' + targetBranch + '）。' + error.message;
           files = [];
         }
         loading = false;
@@ -177,11 +202,11 @@
         modal.appendChild(body);
 
         const foot=element('div','olml-foot');
-        foot.appendChild(element('span','olml-status',files.length+' 件の画像'+(selected?' / 1 件選択':'')));
+        foot.appendChild(element('span','olml-status',files.length+' 件の画像（'+branch+'）'+(selected?' / 1 件選択':'')));
         const cancel=element('button','olml-button','キャンセル');
         cancel.addEventListener('click',()=>{overlay.hidden=true;});
         const remove=element('button','olml-button danger','選択画像を削除');
-        remove.disabled=!selected || loading || branch !== 'test/decap-category-hierarchy';
+        remove.disabled=!selected || loading;
         remove.addEventListener('click',deleteSelected);
         const insert=element('button','olml-button primary','この画像を選択');
         insert.disabled=!selected || loading;
@@ -191,16 +216,23 @@
       }
 
       async function deleteSelected() {
-        if (branch !== 'test/decap-category-hierarchy') {
-          errorMessage = '安全のため、画像削除はテストブランチでのみ有効です。';
-          render();
-          return;
-        }
-        if (!selected) return;
+        if (!selected || loading) return;
         const file = files.find(item => item.path === selected);
         if (!file) return;
+        // Delete from the branch the listing (and its blob SHA) came from.
+        const targetBranch = loadedBranch || branch;
         const rel = relative(file.path);
-        if (!window.confirm('この画像をテストブランチから削除します。\\n' + rel + '\\n\\n記事本文から参照されている場合、画像が表示されなくなります。続けますか？')) return;
+        const warning = targetBranch === publicationBranch
+          ? '本番ブランチ（' + targetBranch + '）から直接削除され、すぐにサイトへ反映されます。'
+          : '下書きブランチ（' + targetBranch + '）から削除されます。公開（マージ）するまでは本番サイトには反映されません。';
+        if (!window.confirm(
+          'この画像ファイルを削除します。\n\n' +
+          'ファイル: ' + file.path + '\n' +
+          '対象ブランチ: ' + targetBranch + '\n\n' +
+          warning + '\n' +
+          '他の記事（アイキャッチ・本文）から参照されている画像を消すと、その記事で画像が表示されなくなります。\n\n' +
+          '続けますか？'
+        )) return;
 
         loading = true;
         errorMessage = '';
@@ -213,7 +245,7 @@
             body: JSON.stringify({
               message: 'Delete media: ' + rel,
               sha: file.sha,
-              branch
+              branch: targetBranch
             })
           });
           if (!response.ok) {
@@ -245,8 +277,9 @@
         currentPath='';
         selected=null;
         search='';
+        branch=currentBranch();
         overlay.hidden=false;
-        if (!files.length) loadFiles();
+        if (!files.length || loadedBranch !== branch) loadFiles();
         else render();
       }
 
