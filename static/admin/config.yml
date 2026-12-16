@@ -5,6 +5,8 @@ backend:
   base_url: https://outdoor-labo.outdoorlabo.workers.dev
   auth_endpoint: /auth
   squash_merges: true
+  # Cloudflare Pages の check run から下書きプレビューURLを取得する
+  preview_context: Cloudflare Pages
   commit_messages:
     create: '{{collection}}「{{slug}}」を作成'
     update: '{{collection}}「{{slug}}」を更新'
@@ -13,7 +15,8 @@ backend:
     deleteMedia: 'メディアを削除: {{path}}'
     openAuthoring: '{{message}}'
 
-site_url: https://outdoorlabo.a-ce.com
+# site_url は付けない: 設定すると下書きの deploy preview URL より優先され、
+# 未公開記事でも本番URLを開いてしまう（Sveltia/Decap 共通の仕様）。
 display_url: https://outdoorlabo.a-ce.com
 publish_mode: editorial_workflow
 
@@ -36,7 +39,7 @@ collections:
     format: frontmatter
     slug: "{{slug}}"
     summary: "{{title}} — {{date}}"
-    preview_path: "{{year}}/{{month}}/{{day}}/{{slug}}"
+    preview_path: "/{{year}}/{{month}}/{{day}}/{{slug}}/"
     sortable_fields:
       - date
       - title

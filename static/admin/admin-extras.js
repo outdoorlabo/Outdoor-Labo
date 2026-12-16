@@ -225,3 +225,73 @@
     }
   });
 })();
+
+// ---- 下書きプレビュー（Cloudflare Pages ブランチ別名URL） ----
+// Sveltia 標準の「管理対象サイトで見る」が本番URLを開いてしまう場合の確実な導線。
+// 記事エディタでステータスが下書き系のときだけ右下（分類パネルの上）に出す。
+(function () {
+  'use strict';
+  var btn = null;
+
+  function entryId() {
+    var m = (window.location.hash || '').match(/^#\/collections\/posts\/entries\/(.+)$/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function isDraft() {
+    return /ステータス:\s*(下書き|レビュー|公開待ち)/.test(document.body.innerText || '');
+  }
+  function aliasFor(branch) {
+    // Cloudflare Pages: 英数字以外を - に置換し先頭28文字
+    return branch.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 28).replace(/-+$/, '');
+  }
+  function token() {
+    try {
+      var u = JSON.parse(window.localStorage.getItem('decap-cms-user') || 'null');
+      return u && u.token;
+    } catch (e) { return null; }
+  }
+  function openPreview() {
+    var id = entryId();
+    if (!id) return;
+    var branch = 'cms/posts/' + id;
+    var base = 'https://' + aliasFor(branch) + '.outdoorlabo.pages.dev';
+    var win = window.open('about:blank', '_blank');
+    var go = function (path) { if (win) win.location.href = base + path; };
+    var tk = token();
+    if (!tk) { go('/'); return; }
+    var url = 'https://api.github.com/repos/outdoorlabo/Outdoor-Labo/contents/content/posts/' +
+      encodeURIComponent(id) + '.md?ref=' + encodeURIComponent(branch);
+    fetch(url, { headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + tk } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var bin = atob((j.content || '').replace(/\n/g, ''));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var text = new TextDecoder().decode(bytes);
+        var date = (text.match(/^date:\s*"?(\d{4})-(\d{2})-(\d{2})/m) || []).slice(1);
+        var slug = (text.match(/^slug:\s*"?([^"\n]+)"?\s*$/m) || [])[1];
+        if (date.length === 3 && slug) go('/' + date.join('/') + '/' + slug.trim() + '/');
+        else go('/');
+      })
+      .catch(function () { go('/'); });
+  }
+  function sync() {
+    var show = !!entryId() && isDraft();
+    if (show && !btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '下書きプレビュー';
+      btn.title = '保存済みの下書きを本番と同じ見た目で開く（保存後1分ほどで反映）';
+      btn.setAttribute('style',
+        'position:fixed;right:16px;bottom:76px;z-index:99990;background:#1a56db;color:#fff;' +
+        'border:0;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 14px;' +
+        'font:13px/1.5 system-ui,sans-serif;cursor:pointer');
+      btn.addEventListener('click', openPreview);
+      document.body.appendChild(btn);
+    }
+    if (btn) btn.style.display = show ? '' : 'none';
+  }
+  window.addEventListener('hashchange', sync);
+  setInterval(sync, 1500);
+  sync();
+})();
