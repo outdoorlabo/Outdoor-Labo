@@ -7,12 +7,42 @@
   - もしもの a_id 等は 2026-11-01 の全件調査で確認した本人の ID
     （Amazon tag=labocon-22 / 楽天 a_id=3588387 p_id=54 / Yahoo a_id=3745458 p_id=1225）
   - 描画クラスは既存の Rinker ボックスと同じ yyi-rinker-* を使い、テーマ CSS を共用する
+  - img 省略時は楽天市場商品検索API（ビルド時）で先頭商品の画像を自動取得する。
+    環境変数 RAKUTEN_APP_ID / RAKUTEN_ACCESS_KEY が未設定、またはAPI失敗時は
+    画像なしカードにフォールバックし、ビルドは失敗しない（try で捕捉）。
+    IDはコードに直書きしない。Cloudflare Pages の環境変数に登録する。
 */ -}}
 {{- $title := .Get "title" -}}
 {{- $kw := .Get "kw" | default $title -}}
 {{- $img := .Get "img" -}}
 {{- $asin := .Get "asin" -}}
 {{- $kwEnc := $kw | urlquery -}}
+{{- $rakutenCredit := false -}}
+{{- if not $img -}}
+  {{- $appId := getenv "RAKUTEN_APP_ID" -}}
+  {{- $accessKey := getenv "RAKUTEN_ACCESS_KEY" -}}
+  {{- if and $appId $accessKey -}}
+    {{- $api := printf "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?applicationId=%s&accessKey=%s&keyword=%s&hits=1&imageFlag=1&format=json&formatVersion=2&elements=mediumImageUrls" ($appId | urlquery) ($accessKey | urlquery) $kwEnc -}}
+    {{- with try (resources.GetRemote $api) -}}
+      {{- with .Err -}}
+        {{- warnf "aff: Rakuten API fetch failed for %q (image omitted)" $kw -}}
+      {{- else with .Value -}}
+        {{- $data := .Content | transform.Unmarshal -}}
+        {{- $items := $data.Items | default $data.items -}}
+        {{- with $items -}}
+          {{- with index . 0 -}}
+            {{- with .mediumImageUrls -}}
+              {{- with index . 0 -}}
+                {{- $img = .imageUrl | replaceRE `_ex=\d+x\d+` "_ex=300x300" -}}
+                {{- $rakutenCredit = true -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- $amazon := "" -}}
 {{- if $asin -}}
   {{- $amazon = printf "https://www.amazon.co.jp/dp/%s?tag=labocon-22&linkCode=ogi&th=1&psc=1" $asin -}}
@@ -38,5 +68,10 @@
 <li class="rakutenlink"><a rel="nofollow sponsored noopener" target="_blank" href="{{ $rakuten }}">楽天市場</a></li>
 <li class="yahoolink"><a rel="nofollow sponsored noopener" target="_blank" href="{{ $yahoo }}">Yahoo!ショッピング</a><img src="{{ $yahooImp }}" width="1" height="1" alt=""></li>
 </ul>
+{{- if $rakutenCredit }}
+<!-- Rakuten Web Services Attribution Snippet FROM HERE -->
+<a href="https://developers.rakuten.com/" target="_blank">Supported by Rakuten Developers</a>
+<!-- Rakuten Web Services Attribution Snippet TO HERE -->
+{{- end }}
 </div>
 </div>
