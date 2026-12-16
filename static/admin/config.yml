@@ -50,7 +50,7 @@ collections:
       - { label: 2025年の記事, field: date, pattern: '^2025' }
       - { label: レビュー記事, field: title, pattern: 'レビュー' }
       - { label: 山行記事, field: title, pattern: '山行' }
-    media_folder: static/wp-content/uploads/_incoming
+    media_folder: /static/wp-content/uploads/_incoming
     public_folder: /wp-content/uploads/_incoming
     fields:
       - { label: タイトル, name: title, widget: string }
