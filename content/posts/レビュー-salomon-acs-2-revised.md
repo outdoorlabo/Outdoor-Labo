@@ -5,7 +5,7 @@ slug: salomon-acs-2-revised
 category:
   - gadget
 tag:
-  - salomon/_index
+  - salomon
 image: /wp-content/uploads/_incoming/acs-001.jpg
 imageAlt: Salomon ACS 2 REVISED
 toc: true
